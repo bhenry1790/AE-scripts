@@ -9,7 +9,7 @@
 // Adjust it with the controls on the "Streamer Control" layer, including six
 // color pickers (Color 1-6) and a Seed slider for a different random pattern.
 //
-// MIT License - see LICENSE
+// MIT License - see LICENSE in the repo root
 
 (function () {
     var STREAMERS = 30;  // number of streamers

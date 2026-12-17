@@ -9,7 +9,7 @@
 // Adjust it with the controls on the "Confetti Control" layer, including
 // six color pickers (Color 1-6) that set the confetti colors.
 //
-// MIT License - see LICENSE
+// MIT License - see LICENSE in the repo root
 
 (function () {
     var PIECES = 200;   // number of confetti pieces (more = denser, slower to preview)

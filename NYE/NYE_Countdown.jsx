@@ -3,6 +3,8 @@
 // Run via: File > Scripts > Run Script File...
 // Each second shows the number ("60") and the words ("SIXTY!") with a pop animation.
 // At zero it shows "2027" / "HAPPY NEW YEAR!".
+//
+// MIT License - see LICENSE in the repo root
 
 (function () {
     app.beginUndoGroup("Build NYE Countdown");

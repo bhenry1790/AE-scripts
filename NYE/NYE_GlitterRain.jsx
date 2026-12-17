@@ -9,7 +9,7 @@
 //
 // Adjust it with the controls on the "Glitter Control" layer.
 //
-// MIT License - see LICENSE
+// MIT License - see LICENSE in the repo root
 
 (function () {
     var PIECES = 150;       // number of glitter specks

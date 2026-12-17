@@ -9,7 +9,7 @@
 //
 // Adjust it with the controls on the "Streak Control" layer.
 //
-// MIT License - see LICENSE
+// MIT License - see LICENSE in the repo root
 
 (function () {
     var STREAKS = 6;    // maximum streaks per tick ("Streaks Per Tick" can use up to this many)

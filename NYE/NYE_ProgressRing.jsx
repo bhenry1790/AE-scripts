@@ -10,7 +10,7 @@
 //
 // Adjust it with the controls on the "Ring Control" layer.
 //
-// MIT License - see LICENSE
+// MIT License - see LICENSE in the repo root
 
 (function () {
     var DUR = 60;   // comp length in seconds
