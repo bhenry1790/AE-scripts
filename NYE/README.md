@@ -1,8 +1,8 @@
 # NYE: New Year's Eve countdown pack
 
-Seven After Effects scripts for a New Year's Eve countdown. Each one builds its own comp with a control layer, so you can mix and match them.
+Twelve After Effects scripts for a New Year's Eve countdown. Each one builds its own comp with a control layer, so you can mix and match them.
 
-Run a script with **File → Scripts → Run Script File…** in After Effects. All scripts except the countdown match the size and frame rate of the comp that's open when you run them.
+Run a script with **File → Scripts → Run Script File…** in After Effects. All scripts except NYE_Countdown match the size and frame rate of the comp that's open when you run them.
 
 ## Putting it together
 
@@ -34,6 +34,11 @@ Tip: turn off the comp's motion blur switch while previewing, and turn it back o
 | [NYE_GlitterRain.jsx](#nye_glitterrainjsx) | Slowly falling, twinkling gold glitter | 60 s |
 | [NYE_Streamers.jsx](#nye_streamersjsx) | Curly ribbons that fall and unfurl | 12 s |
 | [NYE_ProgressRing.jsx](#nye_progressringjsx) | A ring around the number that drains over 60 s | 60 s |
+| [NYE_BigCountdown.jsx](#nye_bigcountdownjsx) | Standalone wallpaper-style countdown with giant rolling numbers | 70 s |
+| [NYE_OutlineCountdown.jsx](#nye_outlinecountdownjsx) | Standalone poster-style countdown with giant, cropped, repeated outlines | 70 s |
+| [NYE_TileCountdown.jsx](#nye_tilecountdownjsx) | Standalone full-frame grid of the number, randomly solid or outlined, that slides in from a new side each tick | 70 s |
+| [NYE_RowCountdown.jsx](#nye_rowcountdownjsx) | Standalone rows of the number that move in alternating directions | 70 s |
+| [NYE_WordCountdown.jsx](#nye_wordcountdownjsx) | Row Countdown with the numbers spelled out: SIXTY, FIFTY NINE… | 70 s |
 
 ### NYE_Countdown.jsx
 
@@ -111,6 +116,87 @@ Builds a 60-second **Progress Ring** comp: a ring around the countdown number th
   - **Warning Time**: when to switch to Final Color (default the last 10 seconds)
   - **Tick Steps**: drain in one-second steps instead of smoothly
   - **Reverse**: drain counter-clockwise
+
+### NYE_BigCountdown.jsx
+
+Builds a 70-second **Big Countdown** comp: a full-screen, wallpaper-style countdown that works on its own instead of NYE_Countdown.
+
+- One giant number fills the frame with a hard, offset poster shadow. On every tick it rolls up like an odometer: the old number slides up and out as the new one slides in.
+- Behind it, a tilted brick pattern of the same number, outlined, slowly drifts over a gradient background with a soft vignette, and flashes on each tick.
+- At zero it rolls to the **Year** (2027).
+- The number always shrinks to fit the width, so the script also works in vertical or phone-size comps.
+- The **Big Control** layer has:
+  - **Start Number**, **Year**
+  - **Number Color**, **Final Color** (used for the last seconds), **Shadow Color**, **Pattern Color**, **Background Top**, **Background Bottom**
+  - **Number Size**, **Shadow Depth**, **Roll Time**, **Warning Time**
+  - **Pattern Opacity**, **Pattern Flash**, **Pattern Angle**, **Pattern Scale**, **Pattern Speed**
+- The text is driven by expressions, so you can change the font on the **Number**, **Number Out** and **Pattern** layers. Use the same font on Number and Number Out.
+
+### NYE_OutlineCountdown.jsx
+
+Builds a 70-second **Outline Countdown** comp: a modern, poster-style countdown that works on its own. It has a flat, bold color field, oversized type and repeated outlines.
+
+- **Background:** the current number is set enormous, bigger than the frame and cropped by its edges, as a stack of repeated outlines that fade with distance. Between ticks it slowly pushes in.
+- **Front:** the number is set large in a solid color with an ink outline, over a stack of outlined plates.
+- On every tick, both stacks collapse onto the new number and fan back out, one outline after another.
+- Small labels sit in the corners: **NEW YEAR'S EVE**, **42 / 60**, **2026 — 2027**, **T-00:42**.
+- At zero it shows the **Year** (2027), and the top-right label reads **MIDNIGHT**.
+- The **Outline Control** layer has:
+  - **Start Number**, **Year**, **Warning Time**
+  - **Background Color**, **Ink Color**, **Number Color**, **Final Color**, **Plate Color**, **Background Line Color**
+  - **Number Position**, **Number Size**, **Line Width**, **Plate Step**, **Plate Angle**, **Pop**
+  - **Background Position**, **Background Size**, **Background Step**, **Background Angle**, **Background Opacity**, **Background Fade**, **Background Zoom**
+  - **Unfold Time**, **Stagger**
+- Change `FONT`, `BG_ECHOES` (background outlines) or `FG_ECHOES` (plates) at the top of the script. A heavy font such as Arial Black suits the look best.
+- Colors update live from the controls in After Effects 2020 (17.0) and later. In older versions, use the default colors or restyle the text layers by hand.
+
+### NYE_TileCountdown.jsx
+
+Builds a 70-second **Tile Countdown** comp: no single hero number, just the current number tiled across the whole frame in big rows that bleed off every edge. It works on its own.
+
+- Each number in the grid is randomly solid or outlined, with a new random mix on every tick. Every other row shifts half a step like bricks.
+- On every tick the new grid pushes the old one off screen, and the direction changes each time: **in from the right, then the top, the left, the bottom**, and around again.
+- At zero the year slides in.
+- The **Tile Control** layer has:
+  - **Start Number**, **Year**, **Warning Time**
+  - **Background Color**, **Tile Color**, **Final Color**
+  - **Tile Size**, **Line Width**, **Brick Offset**
+  - **Outline Share**: the percentage of numbers drawn as outlines (0 = all solid, 100 = all outlines)
+  - **Seed**: a different random mix
+  - **New Mix Each Tick**: turn off to keep the same pattern every second
+  - **Slide Time**, **Push Distance** (over 100% leaves a gap between the grids)
+- The random outlines come from the **Random Outlines** text animator on the **Tiles** and **Tiles Out** layers.
+- Change `FONT`, `ROWS` or `COLS` at the top of the script. Add rows and columns if you set **Tile Size** well below 100%.
+
+### NYE_RowCountdown.jsx
+
+Builds a 70-second **Row Countdown** comp, a variation on NYE_TileCountdown. Rows of the current number fill the frame and move in alternating directions: **the top row moves right, the middle row left, the bottom row right**. It works on its own.
+
+- Each number in a row is randomly solid or outlined, with a new random mix on every tick.
+- On every tick each row's new numbers push the old ones out along that row's direction, nose to tail, one row slightly after the next. Between ticks the rows keep drifting the same way, each at its own speed.
+- By default the rows take turns in a new random order on each tick, a clear step apart.
+- At zero the year slides in.
+- The **Row Control** layer has:
+  - **Start Number**, **Year**, **Warning Time**
+  - **Background Color**, **Tile Color**, **Final Color**
+  - **Tile Size**, **Line Width**, **Outline Share**, **Seed**, **New Mix Each Tick**
+  - **Flip Directions**: make the top row move left instead
+  - **Slide Time**, **Push Gap**, **Drift Speed**
+  - **Row Stagger**: seconds between each row's push (0 = all rows change together)
+  - **Random Order**: rows push in a new random order each tick (off = top to bottom)
+  - **Speed Jitter**: how much faster or slower each push can be (%, off by default)
+  - **Drift Jitter**: how much each row's drift speed differs (%)
+  - **Timing Seed**: a different random order and timing
+- Change `ROWS` at the top of the script for more or fewer rows (default 3). The text size follows the row height.
+
+### NYE_WordCountdown.jsx
+
+Builds a 70-second **Word Countdown** comp, a version of NYE_RowCountdown with the numbers spelled out: **SIXTY • SIXTY • SIXTY**, then **FIFTY NINE • FIFTY NINE**, and so on. It works on its own.
+
+- Five rows fill the frame and move in alternating directions, with the same push, drift and random solid/outline words as Row Countdown.
+- At zero the rows alternate **HAPPY NEW YEAR** and the year.
+- The **Word Control** layer has the same controls as Row Control. **Row Stagger** defaults to 0.05 s, so all five rows still change within 0.2 s of the tick.
+- Change `ROWS` or `FINAL_WORDS` (the text shown at zero) at the top of the script.
 
 ## License
 
