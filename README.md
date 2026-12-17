@@ -29,6 +29,19 @@ Builds a 10-second **Confetti** comp that bursts at 0 s. Drop it into any comp a
   - **Power**, **Gravity**, **Drag**, **Flutter**, **Spin**, **Rain Share**
 - Change `PIECES` (count) or `DUR` (length) at the top of the script.
 
+### NYE_ConfettiPop.jsx
+
+Builds a 4-second **Confetti Pop** comp: a single burst at 0 s, meant to sit behind the countdown numbers. Duplicate it as often as you like.
+
+- Confetti explodes outward in all directions from the **Burst Point**, slows, drifts down and fades out.
+- The **Pop Control** layer has:
+  - **Color 1–6**: the confetti colors
+  - **Burst Point**: where the pop happens (defaults to the center of the frame)
+  - **Power**, **Gravity**, **Drag**, **Flutter**, **Spin**
+  - **Fade Start**, **Fade Duration**: when and how quickly the pieces disappear
+  - **Seed**: a different random pattern
+- Duplicating the layer gives an identical pop. For a different-looking pop, duplicate the comp in the Project panel and change its **Seed**, or flip/rotate the duplicated layer.
+
 Tip: turn off the comp's motion blur switch while previewing, and turn it back on to render.
 
 ## License
