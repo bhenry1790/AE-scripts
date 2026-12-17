@@ -1,6 +1,6 @@
 # NYE: New Year's Eve countdown pack
 
-Thirteen After Effects scripts for a New Year's Eve countdown. Each one builds its own comp with a control layer, so you can mix and match them.
+Fourteen After Effects scripts for a New Year's Eve countdown. Each one builds its own comp with a control layer, so you can mix and match them.
 
 Run a script with **File → Scripts → Run Script File…** in After Effects. All scripts except NYE_Countdown match the size and frame rate of the comp that's open when you run them.
 
@@ -40,6 +40,7 @@ Tip: turn off the comp's motion blur switch while previewing, and turn it back o
 | [NYE_RowCountdown.jsx](#nye_rowcountdownjsx) | Standalone rows of the number that move in alternating directions | 70 s |
 | [NYE_WordCountdown.jsx](#nye_wordcountdownjsx) | Row Countdown with the numbers spelled out: SIXTY, FIFTY NINE… | 70 s |
 | [NYE_MixedCountdown.jsx](#nye_mixedcountdownjsx) | Rows alternating digits and words: 59 above FIFTY NINE | 70 s |
+| [NYE_Midnight.jsx](#nye_midnightjsx) | Final 10-second countdown: the "1" shatters and the shards fly into the year | 17 s |
 
 ### NYE_Countdown.jsx
 
@@ -207,6 +208,18 @@ Builds a 70-second **Mixed Countdown** comp that combines Row Countdown and Word
 - At zero the digit rows show the year and the word rows show **HAPPY NEW YEAR**.
 - The **Mixed Control** layer has the same controls as Word Control, plus **Swap Rows**, which puts words on the top row instead of digits.
 - Change `ROWS` or `FINAL_WORDS` at the top of the script.
+
+### NYE_Midnight.jsx
+
+Builds a **Midnight** comp with the last ten seconds and the midnight moment (about 17 s). It stands on its own, made to cut into an edit. There's no background: the comp is transparent, so it goes over any footage or background.
+
+- **0–10 s:** a big hero number counts down from 10 to 1. Each tick slams in with a pop, an outline echo that blooms outward, a ring and a little shake, all building toward 1.
+- **10 s, MIDNIGHT:** a flash and a shockwave go off, and the "1" bursts into about 160 sharp shards, some solid and some outlined. In one continuous motion they fly out fast, slow almost to a stop as if in "bullet time" (still drifting and turning), then accelerate back in along curved paths.
+- **About 11.9 s:** the shards hit the year at full speed and vanish into it as it's revealed, with a second flash and shockwave. **HAPPY NEW YEAR** fades up underneath, and the year slowly pushes in.
+- The start, midnight and the year reveal are marked on the **Midnight Control** layer.
+- **Editable text:** the **Year** and **Happy New Year** layers are ordinary text layers, so type your own text and pick any font in the Character panel. The countdown number's font can be changed the same way.
+- The **Midnight Control** layer has **Number Color**, **Year Color**, **Shard Color**, **Ring Color**, **Flash Color**, **Pop**, **Shake**, **Ring Opacity**, **Echo Opacity**, **Flash Opacity** (0 turns the flashes off) and **Push In**.
+- The shards are keyframed on every frame (no expressions), so they render quickly, though the script itself can take a minute to run. They live in a precomp called **Midnight Shards**. The `BURST`, `HANG` and `INWARD` values set the burst, bullet-time and return timing. At the top of the script you can change `COUNT_FROM`, `SHARDS`, `OUTLINE_SHARE`, `SEED` (for a different explosion), `HOLD` (seconds on the year) and the timing values.
 
 ## License
 
