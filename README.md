@@ -42,6 +42,49 @@ Builds a 4-second **Confetti Pop** comp: a single burst at 0 s, meant to sit beh
   - **Seed**: a different random pattern
 - Duplicating the layer gives an identical pop. For a different-looking pop, duplicate the comp in the Project panel and change its **Seed**, or flip/rotate the duplicated layer.
 
+### NYE_LightStreaks.jsx
+
+Builds a 60-second **Light Streaks** comp: glowing lines whip across the screen on every tick, starting at 0 s.
+
+- The **Streak Control** layer has:
+  - **Color 1–4**: the streak colors
+  - **Interval**: seconds between ticks (default 1)
+  - **Streaks Per Tick**: how many fire each tick (up to 6)
+  - **Streak Time**, **Thickness**, **Angle Range**, **Seed**
+- Tip: set the comp's layer to **Add** or **Screen** mode in your countdown for a brighter look.
+
+### NYE_GlitterRain.jsx
+
+Builds a 60-second **Glitter Rain** comp: tiny twinkling gold dots and sparkles that fall slowly and continuously. Built to be light to render (2D shapes, no motion blur), so it works as a background for the whole countdown.
+
+- The **Glitter Control** layer has:
+  - **Color 1–3**: the glitter colors (light, mid and deep gold)
+  - **Fall Speed**, **Drift**, **Size**, **Twinkle Speed**, **Min Opacity**, **Seed**
+- One **Glitter Glow** adjustment layer adds the glow. Turn it off for a faster preview.
+
+### NYE_Streamers.jsx
+
+Builds a 12-second **Streamers** comp: curly ribbons drop from above the frame at 0 s, twisting and unfurling as they fall.
+
+- The **Streamer Control** layer has:
+  - **Color 1–6**: the ribbon colors
+  - **Fall Speed**, **Sway**
+  - **Length**, **Curl Size**, **Curls**, **Twist Speed**, **Unfurl Time**, **Ribbon Width**
+  - **Seed**
+- Change `STREAMERS` (count) or `DUR` (length) at the top of the script.
+
+### NYE_ProgressRing.jsx
+
+Builds a 60-second **Progress Ring** comp: a ring around the countdown number that empties clockwise from 12 o'clock over 60 seconds, over a dim track ring. It's centered where `NYE_Countdown.jsx` puts the number.
+
+- The **Ring Control** layer has:
+  - **Ring Color**, **Final Color** (used for the last seconds), **Track Color**
+  - **Center**, **Radius**, **Thickness**, **Track Opacity**
+  - **Duration**: seconds to fully drain (default 60)
+  - **Warning Time**: when to switch to Final Color (default the last 10 seconds)
+  - **Tick Steps**: drain in one-second steps instead of smoothly
+  - **Reverse**: drain counter-clockwise
+
 Tip: turn off the comp's motion blur switch while previewing, and turn it back on to render.
 
 ## License
