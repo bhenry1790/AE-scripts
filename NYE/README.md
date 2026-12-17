@@ -1,6 +1,6 @@
 # NYE: New Year's Eve countdown pack
 
-Twelve After Effects scripts for a New Year's Eve countdown. Each one builds its own comp with a control layer, so you can mix and match them.
+Thirteen After Effects scripts for a New Year's Eve countdown. Each one builds its own comp with a control layer, so you can mix and match them.
 
 Run a script with **File → Scripts → Run Script File…** in After Effects. All scripts except NYE_Countdown match the size and frame rate of the comp that's open when you run them.
 
@@ -39,6 +39,7 @@ Tip: turn off the comp's motion blur switch while previewing, and turn it back o
 | [NYE_TileCountdown.jsx](#nye_tilecountdownjsx) | Standalone full-frame grid of the number, randomly solid or outlined, that slides in from a new side each tick | 70 s |
 | [NYE_RowCountdown.jsx](#nye_rowcountdownjsx) | Standalone rows of the number that move in alternating directions | 70 s |
 | [NYE_WordCountdown.jsx](#nye_wordcountdownjsx) | Row Countdown with the numbers spelled out: SIXTY, FIFTY NINE… | 70 s |
+| [NYE_MixedCountdown.jsx](#nye_mixedcountdownjsx) | Rows alternating digits and words: 59 above FIFTY NINE | 70 s |
 
 ### NYE_Countdown.jsx
 
@@ -197,6 +198,15 @@ Builds a 70-second **Word Countdown** comp, a version of NYE_RowCountdown with t
 - At zero the rows alternate **HAPPY NEW YEAR** and the year.
 - The **Word Control** layer has the same controls as Row Control. **Row Stagger** defaults to 0.05 s, so all five rows still change within 0.2 s of the tick.
 - Change `ROWS` or `FINAL_WORDS` (the text shown at zero) at the top of the script.
+
+### NYE_MixedCountdown.jsx
+
+Builds a 70-second **Mixed Countdown** comp that combines Row Countdown and Word Countdown. Five rows alternate between digits and words: **59 • 59 • 59** on the top row, **FIFTY NINE • FIFTY NINE** below it, and so on, moving in alternating directions. It works on its own.
+
+- It has the same push, drift, random row order and random solid/outline numbers and words as Word Countdown.
+- At zero the digit rows show the year and the word rows show **HAPPY NEW YEAR**.
+- The **Mixed Control** layer has the same controls as Word Control, plus **Swap Rows**, which puts words on the top row instead of digits.
+- Change `ROWS` or `FINAL_WORDS` at the top of the script.
 
 ## License
 
