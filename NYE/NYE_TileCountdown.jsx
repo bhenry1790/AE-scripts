@@ -107,10 +107,21 @@
     var bgFill = bg.property("ADBE Effect Parade").addProperty("ADBE Fill");
     bgFill.property("ADBE Fill-0002").expression = CTRL + '.effect("Background Color")("Color");';
 
-    // One grid. isOut: true for the outgoing grid that gets pushed away.
-    function makeGrid(isOut) {
+    // Two grids, A and B, swap jobs on every tick: the one that slid in becomes the one
+    // pushed out, and the one that was pushed away comes back in with the new number.
+    // So the grid on screen never jumps, which would show up as a one-frame motion-blur
+    // streak right on the tick. slot: 0 = A (comes in on even ticks), 1 = B.
+    // Each grid has two copies that always sit in the same place: one on top, shown while
+    // it comes in, and one underneath, shown while it's pushed out. That keeps the incoming
+    // grid on top every time.
+    function roleExpr(slot) {
+        // isIn: this grid brings in the current number; otherwise it's the outgoing one
+        return 'var k = Math.max(0, Math.min(Math.floor(time), Math.round(' + CTRL +
+            '.effect("Start Number")("Slider"))));\nvar isIn = (k % 2 == ' + slot + ');';
+    }
+    function makeGrid(slot, isOutCopy) {
         var layer = comp.layers.addText("60");
-        layer.name = isOut ? "Tiles Out" : "Tiles";
+        layer.name = "Tiles " + ["A", "B"][slot] + (isOutCopy ? " Out" : "");
 
         // Every number has both a fill and an outline; an animator hides the fill on some.
         var prop = layer.property("Source Text");
@@ -128,8 +139,8 @@
         try { td.autoLeading = false; td.leading = LEAD; } catch (e) {}
         prop.setValue(td);
 
-        prop.expression = countExpr + '\n' + [
-            'var s = label(' + (isOut ? 'prev' : 'n') + ');',
+        prop.expression = countExpr + '\n' + roleExpr(slot) + '\n' + [
+            'var s = label(isIn ? n : prev);',
             'var brick = C.effect("Brick Offset")("Checkbox") == 1;',
             'var row = ""; for (var c = 0; c < ' + COLS + '; c++) row += s + " ";',
             'var half = ""; for (var h = 0; h < Math.round(s.length + 0.5); h++) half += " ";',
@@ -152,10 +163,9 @@
         catch (e) { sel.property("Based On").setValue(3); }
         sel.property("ADBE Text Expressible Amount").expression = [
             'var C = ' + CTRL + ';',
+            roleExpr(slot),
             // the outgoing grid keeps the mix it had in the previous second
-            'var tick = Math.floor(time)' + (isOut ? ' - 1' : '') + ';',
-            'var start = Math.round(C.effect("Start Number")("Slider"));',
-            'tick = Math.max(0, Math.min(tick, start));',
+            'var tick = Math.max(0, isIn ? k : k - 1);',
             'if (C.effect("New Mix Each Tick")("Checkbox") != 1) tick = 0;',
             'seedRandom(Math.round(C.effect("Seed")("Slider")) * 7919 + tick * 101 + textIndex, true);',
             'var v = random(100) < C.effect("Outline Share")("Slider") ? 100 : 0;',
@@ -173,17 +183,17 @@
             'var s = ' + CTRL + '.effect("Tile Size")("Slider") * ' + MULT + ';\n[s, s];';
 
         // In: travels from -D to the center. Out: from the center to +D.
-        layer.property("Position").expression = countExpr + '\n' + [
+        layer.property("Position").expression = countExpr + '\n' + roleExpr(slot) + '\n' + [
             'var base = [thisComp.width / 2, thisComp.height / 2];',
-            isOut ?
-            'base + [mv[0] * D * e, mv[1] * D * e];' :
-            'base - [mv[0] * D * (1 - e), mv[1] * D * (1 - e)];'
+            'isIn ? base - [mv[0] * D * (1 - e), mv[1] * D * (1 - e)] : base + [mv[0] * D * e, mv[1] * D * e];'
         ].join('\n');
 
-        if (isOut) {
-            layer.property("Opacity").expression = countExpr + '\n' +
-                '(i >= 1 && sliding && p < 1) ? 100 : 0;';
-        }
+        // The Out copy shows while the grid is being pushed out. The top copy shows while it
+        // comes in, except for the frame right on the tick, when it jumps back to its start:
+        // that keeps the jump from showing as a streak.
+        layer.property("Opacity").expression = countExpr + '\n' + roleExpr(slot) + '\n' + (isOutCopy ?
+            '(!isIn && i >= 1 && sliding && p < 1) ? 100 : 0;' :
+            '(isIn && !(i >= 1 && sliding && since < thisComp.frameDuration * 0.5)) ? 100 : 0;');
 
         var f = layer.property("ADBE Effect Parade").addProperty("ADBE Fill");
         f.property("ADBE Fill-0002").expression = [
@@ -199,8 +209,11 @@
         return layer;
     }
 
-    makeGrid(true);   // outgoing grid (below)
-    makeGrid(false);  // incoming grid (on top)
+    // Outgoing copies below, incoming copies on top
+    makeGrid(1, true);
+    makeGrid(0, true);
+    makeGrid(1, false);
+    makeGrid(0, false);
 
     ctrl.moveToBeginning();
     comp.openInViewer();

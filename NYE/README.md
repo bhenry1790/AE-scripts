@@ -167,15 +167,15 @@ Builds a 70-second **Tile Countdown** comp: no single hero number, just the curr
   - **Seed**: a different random mix
   - **New Mix Each Tick**: turn off to keep the same pattern every second
   - **Slide Time**, **Push Distance** (over 100% leaves a gap between the grids)
-- The random outlines come from the **Random Outlines** text animator on the **Tiles** and **Tiles Out** layers.
+- The random outlines come from the **Random Outlines** text animator on the **Tiles A**, **Tiles B**, **Tiles A Out** and **Tiles B Out** layers (the grids take turns, so change all four).
 - Change `FONT`, `ROWS` or `COLS` at the top of the script. Add rows and columns if you set **Tile Size** well below 100%.
 
 ### NYE_RowCountdown.jsx
 
 Builds a 70-second **Row Countdown** comp, a variation on NYE_TileCountdown. Rows of the current number fill the frame and move in alternating directions: **the top row moves right, the middle row left, the bottom row right**. It works on its own.
 
-- Each number in a row is randomly solid or outlined, with a new random mix on every tick.
-- On every tick each row's new numbers push the old ones out along that row's direction, nose to tail, one row slightly after the next. Between ticks the rows keep drifting the same way, each at its own speed.
+- Each number in a row is randomly solid or outlined, with a new random mix on every tick. Every other row is offset by half a number, like bricks.
+- On every tick each row's new numbers push the old ones out along that row's direction, nose to tail, one row slightly after the next. They land in the brick pattern, and only then do the rows start drifting the same way, each at a clearly different speed.
 - By default the rows take turns in a new random order on each tick, a clear step apart.
 - At zero the year slides in.
 - The **Row Control** layer has:
@@ -187,7 +187,7 @@ Builds a 70-second **Row Countdown** comp, a variation on NYE_TileCountdown. Row
   - **Row Stagger**: seconds between each row's push (0 = all rows change together)
   - **Random Order**: rows push in a new random order each tick (off = top to bottom)
   - **Speed Jitter**: how much faster or slower each push can be (%, off by default)
-  - **Drift Jitter**: how much each row's drift speed differs (%)
+  - **Drift Jitter**: how far apart the rows' drift speeds are (%; 40 = from 60% to 140% of **Drift Speed**)
   - **Timing Seed**: a different random order and timing
 - Change `ROWS` at the top of the script for more or fewer rows (default 3). The text size follows the row height.
 
@@ -196,6 +196,7 @@ Builds a 70-second **Row Countdown** comp, a variation on NYE_TileCountdown. Row
 Builds a 70-second **Word Countdown** comp, a version of NYE_RowCountdown with the numbers spelled out: **SIXTY • SIXTY • SIXTY**, then **FIFTY NINE • FIFTY NINE**, and so on. It works on its own.
 
 - Five rows fill the frame and move in alternating directions, with the same push, drift and random solid/outline words as Row Countdown.
+- Every other row is offset by half a word, like bricks. Each push lands the words in that brick pattern, and only then do the rows start drifting, each at a clearly different speed (**Drift Jitter** sets how far apart the speeds are).
 - At zero the rows alternate **HAPPY NEW YEAR** and the year.
 - The **Word Control** layer has the same controls as Row Control. **Row Stagger** defaults to 0.05 s, so all five rows still change within 0.2 s of the tick.
 - Change `ROWS` or `FINAL_WORDS` (the text shown at zero) at the top of the script.
@@ -204,7 +205,7 @@ Builds a 70-second **Word Countdown** comp, a version of NYE_RowCountdown with t
 
 Builds a 70-second **Mixed Countdown** comp that combines Row Countdown and Word Countdown. Five rows alternate between digits and words: **59 • 59 • 59** on the top row, **FIFTY NINE • FIFTY NINE** below it, and so on, moving in alternating directions. It works on its own.
 
-- It has the same push, drift, random row order and random solid/outline numbers and words as Word Countdown.
+- It has the same push, drift, random row order, brick offset and random solid/outline numbers and words as Word Countdown.
 - At zero the digit rows show the year and the word rows show **HAPPY NEW YEAR**.
 - The **Mixed Control** layer has the same controls as Word Control, plus **Swap Rows**, which puts words on the top row instead of digits.
 - Change `ROWS` or `FINAL_WORDS` at the top of the script.

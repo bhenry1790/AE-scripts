@@ -5,12 +5,13 @@
 // A variation on NYE_RowCountdown.jsx.
 // Run via: File > Scripts > Run Script File...
 //
-// Look: the words repeat along each row, separated by bullets. Each word is
-// randomly solid or outlined, with a new random mix on every tick.
+// Look: the words repeat along each row, separated by bullets, and every other
+// row is offset by half a word like bricks. Each word is randomly solid or
+// outlined, with a new random mix on every tick.
 // Motion: on every tick each row's new words push the old ones out along
-// that row's direction, one row slightly after another. Between ticks the
-// rows keep drifting the same way, each at its own speed. By default the rows
-// take turns in a new random order on each tick.
+// that row's direction, one row slightly after another, and land in the brick
+// pattern. Once landed, the rows drift the same way, each at its own speed.
+// By default the rows take turns in a new random order on each tick.
 // At zero the rows alternate "HAPPY NEW YEAR" and the year.
 //
 // Creates a 70-second comp called "Word Countdown" (60s countdown + 10s on the year).
@@ -87,9 +88,9 @@
     addSlider("Row Stagger", 0.05);  // seconds between each row starting its push (0 = all rows together)
     addCheckbox("Random Order", 1);  // on = the rows push in a new random order each tick
     addSlider("Push Gap", 0);        // extra px between the old and new numbers as they push through
-    addSlider("Drift Speed", 60);    // px per second the rows keep moving between pushes
+    addSlider("Drift Speed", 60);    // px per second the rows move once they've landed
     addSlider("Speed Jitter", 0);    // % each push can be faster or slower (random each tick)
-    addSlider("Drift Jitter", 40);   // % each row's drift speed can differ from the others
+    addSlider("Drift Jitter", 40);   // % spread of the rows' drift speeds (40 = from 60% to 140% of Drift Speed)
     addSlider("Timing Seed", 1);     // change for a different random timing
 
     var CTRL = 'thisComp.layer("Word Control")';
@@ -120,27 +121,41 @@
             'var since = sliding ? time - i : time - start;',
             // +1 = this row moves right, -1 = left
             'var dir = (' + (r % 2 == 0 ? 1 : -1) + ') * (C.effect("Flip Directions")("Checkbox") == 1 ? -1 : 1);',
-            'var R = Math.max(0.01, C.effect("Slide Time")("Slider"));',
-            // Which turn this row gets: top to bottom, or a new random order each tick
             'var tseed = Math.round(C.effect("Timing Seed")("Slider")) * 7919;',
-            'var order = []; for (var q = 0; q < ' + ROWS + '; q++) order.push(q);',
-            'if (C.effect("Random Order")("Checkbox") == 1) {',
-            '  seedRandom(tseed + i * 37, true);',
-            '  for (var q2 = order.length - 1; q2 > 0; q2--) {',
-            '    var j = Math.floor(random() * (q2 + 1)); var tmp = order[q2]; order[q2] = order[j]; order[j] = tmp;',
+            // This row's push on tick t: [delay after the tick, push time]
+            'function timing(t) {',
+            '  var R = Math.max(0.01, C.effect("Slide Time")("Slider"));',
+            // Which turn this row gets: top to bottom, or a new random order each tick
+            '  var order = []; for (var q = 0; q < ' + ROWS + '; q++) order.push(q);',
+            '  if (C.effect("Random Order")("Checkbox") == 1) {',
+            '    seedRandom(tseed + t * 37, true);',
+            '    for (var q2 = order.length - 1; q2 > 0; q2--) {',
+            '      var j = Math.floor(random() * (q2 + 1)); var tmp = order[q2]; order[q2] = order[j]; order[j] = tmp;',
+            '    }',
             '  }',
-            '}',
-            'var lag = C.effect("Row Stagger")("Slider") * order[' + r + '];',
+            '  var lag = C.effect("Row Stagger")("Slider") * order[' + r + '];',
             // Random push speed for this row on this tick (the same for its old and new numbers)
-            'seedRandom(tseed + ' + (r * 131) + ' + i * 37 + 17, true);',
-            'R *= Math.max(0.2, 1 + (random() * 2 - 1) * C.effect("Speed Jitter")("Slider") / 100);',
-            'R = Math.min(R, 0.95);',
-            'lag = Math.max(0, Math.min(lag, 0.97 - R));', // always finish before the next tick
+            '  seedRandom(tseed + ' + (r * 131) + ' + t * 37 + 17, true);',
+            '  R *= Math.max(0.2, 1 + (random() * 2 - 1) * C.effect("Speed Jitter")("Slider") / 100);',
+            '  R = Math.min(R, 0.95);',
+            '  lag = Math.max(0, Math.min(lag, 0.97 - R));', // always finish before the next tick
+            '  return [lag, R];',
+            '}',
+            'var ti = Math.min(i, start);',
+            'var tm = timing(ti), lag = tm[0], R = tm[1];',
+            'var landT = lag + R;',                       // when the new words land, after the tick
+            'var tp = timing(ti - 1), landPrev = tp[0] + tp[1];',
             'var p = sliding ? Math.min(1, Math.max(0, (since - lag) / R)) : 1;',
             'var e = 1 - Math.pow(1 - p, 4);',
-            // Each row keeps its own steady drift speed
-            'seedRandom(tseed + ' + (r * 131) + ' + 5003, true);',
-            'var drift = C.effect("Drift Speed")("Slider") * Math.max(0, 1 + (random() * 2 - 1) * C.effect("Drift Jitter")("Slider") / 100);'
+            // Each row keeps its own steady drift speed. The speeds are spread evenly across
+            // the rows (in a shuffled order), so every row moves at a noticeably different rate.
+            'seedRandom(tseed + 5003, true);',
+            'var ranks = []; for (var q3 = 0; q3 < ' + ROWS + '; q3++) ranks.push(q3);',
+            'for (var q4 = ranks.length - 1; q4 > 0; q4--) {',
+            '  var j2 = Math.floor(random() * (q4 + 1)); var tmp2 = ranks[q4]; ranks[q4] = ranks[j2]; ranks[j2] = tmp2;',
+            '}',
+            'var spread = ' + (ROWS > 1 ? '(ranks[' + r + '] / ' + (ROWS - 1) + ') * 2 - 1' : '0') + ';',
+            'var drift = C.effect("Drift Speed")("Slider") * Math.max(0, 1 + spread * C.effect("Drift Jitter")("Slider") / 100);'
         ].join('\n');
     }
 
@@ -149,10 +164,20 @@
     var bgFill = bg.property("ADBE Effect Parade").addProperty("ADBE Fill");
     bgFill.property("ADBE Fill-0002").expression = CTRL + '.effect("Background Color")("Color");';
 
-    // One row. r: row number from the top (0-based). isOut: the outgoing row that gets pushed away.
-    function makeRow(r, isOut) {
+    // One row is a pair of layers, A and B, that swap jobs on every tick: the one that slid
+    // in keeps going and becomes the one pushed out, and the one that was pushed off screen
+    // comes back in with the new number. So a visible layer never jumps, which would show
+    // up as a one-frame motion-blur streak right on the tick.
+    // r: row number from the top (0-based). slot: 0 = A (comes in on even ticks), 1 = B.
+    var SLOT_NAMES = ["A", "B"];
+    function roleExpr(slot) {
+        // isIn: this layer brings in the current number; otherwise it's the outgoing one
+        return 'var k = Math.max(0, Math.min(Math.floor(time), Math.round(' + CTRL +
+            '.effect("Start Number")("Slider"))));\nvar isIn = (k % 2 == ' + slot + ');';
+    }
+    function makeRow(r, slot) {
         var layer = comp.layers.addText("60");
-        layer.name = "Row " + (r + 1) + (isOut ? " Out" : "");
+        layer.name = "Row " + (r + 1) + " " + SLOT_NAMES[slot];
 
         // Every number has both a fill and an outline; an animator hides the fill on some.
         var prop = layer.property("Source Text");
@@ -169,14 +194,17 @@
         try { td.strokeOverFill = true; } catch (e) {}
         prop.setValue(td);
 
-        prop.expression = rowExpr(r) + '\n' + [
-            'var s = label(' + (isOut ? 'prev' : 'n') + ');',
+        prop.expression = rowExpr(r) + '\n' + roleExpr(slot) + '\n' + [
+            'var s = label(isIn ? n : prev);',
             // Just enough numbers to cover the frame plus the drift (wider rows would push farther)
             'var sc = C.effect("Tile Size")("Slider") * ' + MULT + ' / 100;',
-            'var span = ' + (isOut ? '2' : '(n == 0 ? Math.max(2, thisComp.duration - start + 1) : 2)') + ';',
+            'var span = (isIn && n == 0) ? Math.max(2, thisComp.duration - start + 1) : 2;',
             'var need = (thisComp.width * 1.5 + 2 * Math.abs(drift) * span) / Math.max(0.01, sc);',
             'var cell = (s.length * 0.75 + 1) * ' + ROW_FONT + ';',
             'var cols = Math.max(3, Math.ceil(need / cell));',
+            // Bricks: the text is centered, so an odd count puts a word in the middle and an
+            // even count puts a bullet there, shifting every other row by half a word
+            'if (cols % 2 != ' + (r % 2 == 0 ? 1 : 0) + ') cols++;',
             'var str = ""; for (var c = 0; c < cols; c++) str += (c ? " \\u2022 " : "") + s;',
             'var out = str;',
             'try { out = text.sourceText.style.setStrokeWidth(C.effect("Line Width")("Slider") / ' + MULT + ').setText(str); } catch (err) {}',
@@ -194,10 +222,9 @@
         catch (e) { sel.property("Based On").setValue(3); }
         sel.property("ADBE Text Expressible Amount").expression = [
             'var C = ' + CTRL + ';',
+            roleExpr(slot),
             // the outgoing row keeps the mix it had in the previous second
-            'var tick = Math.floor(time)' + (isOut ? ' - 1' : '') + ';',
-            'var start = Math.round(C.effect("Start Number")("Slider"));',
-            'tick = Math.max(0, Math.min(tick, start));',
+            'var tick = Math.max(0, isIn ? k : k - 1);',
             'if (C.effect("New Mix Each Tick")("Checkbox") != 1) tick = 0;',
             'seedRandom(Math.round(C.effect("Seed")("Slider")) * 7919 + tick * 101 + ' + (r * 13) + ' + textIndex, true);',
             'var v = random(100) < C.effect("Outline Share")("Slider") ? 100 : 0;',
@@ -216,22 +243,36 @@
 
         // The old and new rows travel nose to tail, one space (plus Push Gap) apart.
         // In: enters from behind its direction and drifts on. Out: carries on from where it
-        // was a second ago and gets pushed off the far side.
-        var inName = "Row " + (r + 1), outName = "Row " + (r + 1) + " Out";
+        // was a second ago (as the In layer) and gets pushed off the far side.
+        var nameA = "Row " + (r + 1) + " A", nameB = "Row " + (r + 1) + " B";
         var distExpr = [
             'var sc = C.effect("Tile Size")("Slider") * ' + MULT + ' / 100;',
-            'var wIn = thisComp.layer("' + inName + '").sourceRectAtTime(time, false).width * sc;',
-            'var wOut = thisComp.layer("' + outName + '").sourceRectAtTime(time, false).width * sc;',
-            'var D = (wIn + wOut) / 2 + 0.9 * ' + ROW_FONT + ' * sc + C.effect("Push Gap")("Slider");'
+            'var wA = thisComp.layer("' + nameA + '").sourceRectAtTime(time, false).width * sc;',
+            'var wB = thisComp.layer("' + nameB + '").sourceRectAtTime(time, false).width * sc;',
+            'var D = (wA + wB) / 2 + 0.9 * ' + ROW_FONT + ' * sc + C.effect("Push Gap")("Slider");'
         ].join('\n');
-        layer.property("Position").expression = rowExpr(r) + '\n' + distExpr + '\n' + (isOut ?
-            '[thisComp.width / 2 + dir * (drift * (1 + since) + (D - drift) * e), ' + rowY + '];' :
-            '[thisComp.width / 2 + dir * (drift * since - (D - drift) * (1 - e)), ' + rowY + '];');
+        // The new words land exactly centered (so the bricks line up), hold still, then drift.
+        // "carry" is where the old words were: they keep drifting until the push starts.
+        layer.property("Position").expression = rowExpr(r) + '\n' + roleExpr(slot) + '\n' + distExpr + '\n' + [
+            'var after = drift * Math.max(0, since - landT);',
+            'var carry = (i >= 1 ? drift * (1 - landPrev) : 0) + drift * Math.min(since, lag);',
+            'var x = after + carry * (1 - e) + (isIn ? -D * (1 - e) : D * e);',
+            '[thisComp.width / 2 + dir * x, ' + rowY + '];'
+        ].join('\n');
 
-        if (isOut) {
-            layer.property("Opacity").expression = rowExpr(r) + '\n' +
-                '(i >= 1 && sliding && p < 1) ? 100 : 0;';
-        }
+        // Hidden whenever it's completely off screen, so the off-screen jump back to the
+        // start never shows as a streak. The outgoing layer also stays hidden in the first
+        // second (there's no previous number yet) and after zero.
+        layer.property("Opacity").expression = rowExpr(r) + '\n' + roleExpr(slot) + '\n' + [
+            'if (!isIn && (i < 1 || !sliding)) 0; else {',
+            '  var rc = sourceRectAtTime(time, false);',
+            '  var sx = scale[0] / 100;',
+            '  var L = position[0] + (rc.left - anchorPoint[0]) * sx;',
+            '  var Rt = L + rc.width * sx;',
+            '  var pad = thisComp.width * 0.05;',
+            '  (Rt < -pad || L > thisComp.width + pad) ? 0 : 100;',
+            '}'
+        ].join('\n');
 
         var f = layer.property("ADBE Effect Parade").addProperty("ADBE Fill");
         f.property("ADBE Fill-0002").expression = [
@@ -247,9 +288,11 @@
         return layer;
     }
 
-    // Outgoing rows below, incoming rows on top
-    for (var r = ROWS - 1; r >= 0; r--) makeRow(r, true);
-    for (var r2 = ROWS - 1; r2 >= 0; r2--) makeRow(r2, false);
+    // Each row's A and B layers sit together; the two never overlap, so their order doesn't matter
+    for (var r = ROWS - 1; r >= 0; r--) {
+        makeRow(r, 1);
+        makeRow(r, 0);
+    }
 
     ctrl.moveToBeginning();
     comp.openInViewer();
