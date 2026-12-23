@@ -22,6 +22,16 @@ In After Effects: **File → Scripts → Run Script File…** and choose the `.j
 
 See the [NYE README](NYE/) for controls, tips and how to combine them.
 
+### [Expressions](Expressions/): paste-on expressions
+
+| Expression | What it does |
+|---|---|
+| [AutoFade.js](Expressions/AutoFade.js) | Fades a layer in and out at its in/out points |
+| [LoopingWiggle.js](Expressions/LoopingWiggle.js) | A wiggle that loops seamlessly |
+| [KeyframeOvershoot.js](Expressions/KeyframeOvershoot.js) | Springy overshoot and settle after each keyframe |
+
+See the [Expressions README](Expressions/) for how to apply them.
+
 ## License
 
 [MIT](LICENSE)
