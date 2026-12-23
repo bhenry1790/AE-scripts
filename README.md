@@ -32,6 +32,12 @@ See the [NYE README](NYE/) for controls, tips and how to combine them.
 
 See the [Expressions README](Expressions/) for how to apply them.
 
+### [Utilities](Utilities/): project housekeeping
+
+| Script | What it does |
+|---|---|
+| [RenameComps.jsx](Utilities/RenameComps.jsx) | Find and replace in comp names, such as a job-number prefix |
+
 ## License
 
 [MIT](LICENSE)
