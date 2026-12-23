@@ -1,4 +1,4 @@
-# AE-scripts
+# after-effects-toolkit
 
 After Effects scripts and expressions, organized by theme.
 
